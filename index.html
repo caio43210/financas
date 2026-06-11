@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0E6E4E" />
+<title>Minhas Finanças</title>
+<style>
+  :root {
+    --verde: #0E6E4E; --verde-esc: #1A2B23; --vermelho: #B23A48; --amarelo: #9A6A12;
+    --amarelo-bg: #FBF0DA; --verde-bg: #E3EFE8; --fundo: #F2F4F1; --card: #fff;
+    --borda: #E2E7E2; --texto-sec: #6E7B73; --cinza: #8A958E;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--fundo); color: var(--verde-esc);
+    font-family: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  .shell { max-width: 880px; margin: 0 auto; padding: 20px 14px 48px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+  .titulo { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+  .subtitulo { font-size: 12px; color: var(--texto-sec); margin-top: 2px; }
+  .header-controles { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .select-mes {
+    padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--verde); background: #fff;
+    font-weight: 700; color: var(--verde); font-size: 14px; cursor: pointer;
+  }
+  .grid-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .resumo-card { background: var(--card); border-radius: 14px; padding: 14px 16px; border: 1px solid var(--borda); }
+  .resumo-rotulo { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--texto-sec); font-weight: 700; }
+  .resumo-valor { font-size: 22px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .resumo-detalhe { font-size: 11px; color: var(--cinza); margin-top: 2px; }
+  .abas { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .aba {
+    padding: 8px 16px; border-radius: 999px; border: 1px solid #D7DDD8; background: #fff;
+    font-size: 13.5px; font-weight: 600; color: #5C6B63; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  .aba.ativa { background: var(--verde); color: #fff; border-color: var(--verde); }
+  .badge { background: #D9A93D; color: #fff; border-radius: 50%; width: 16px; height: 16px; font-size: 11px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+  .card { background: var(--card); border-radius: 14px; padding: 18px; border: 1px solid var(--borda); margin-bottom: 14px; }
+  .card-titulo { font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+  .form-linha { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  input, select, button { font-family: inherit; }
+  .input {
+    padding: 9px 12px; border-radius: 10px; border: 1px solid #D7DDD8; font-size: 14px;
+    background: #FAFBFA; outline: none; color: var(--verde-esc);
+  }
+  .input:focus { border-color: var(--verde); }
+  .check-label { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; cursor: pointer; color: #3C4A42; }
+  .btn-primario { padding: 10px 20px; border-radius: 10px; border: none; background: var(--verde); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn-ghost { padding: 8px 12px; border-radius: 10px; border: 1px solid #D7DDD8; background: transparent; font-size: 13px; font-weight: 600; color: #5C6B63; cursor: pointer; }
+  .btn-excluir { border: none; background: transparent; color: #B8C2BB; font-size: 20px; cursor: pointer; padding: 0 4px; line-height: 1; flex-shrink: 0; }
+  .grid-graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .legenda { margin-top: 4px; display: flex; flex-direction: column; gap: 5px; }
+  .legenda-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .bolinha { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .mono { font-variant-numeric: tabular-nums; font-family: 'SF Mono', ui-monospace, monospace; font-size: 13px; }
+  .linha { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #EFF2EF; }
+  .linha-desc { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; word-break: break-word; }
+  .linha-meta { font-size: 12px; color: var(--cinza); margin-top: 2px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .linha-controles { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .select-chip {
+    border: 1px solid var(--borda); background: var(--fundo); border-radius: 8px; color: var(--verde);
+    font-size: 12px; font-weight: 600; cursor: pointer; padding: 3px 8px; max-width: 160px;
+    text-overflow: ellipsis; -webkit-appearance: none; appearance: none;
+  }
+  .valor { font-weight: 600; flex-shrink: 0; white-space: nowrap; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .toggle-grupo { display: flex; background: #EFF2EF; border-radius: 999px; padding: 3px; gap: 2px; }
+  .toggle-btn { padding: 5px 14px; border-radius: 999px; border: none; background: transparent; font-size: 13px; font-weight: 700; color: #5C6B63; cursor: pointer; }
+  .toggle-btn.saida { background: var(--vermelho); color: #fff; }
+  .toggle-btn.entrada { background: var(--verde); color: #fff; }
+  .toggle-btn.neutro { background: var(--verde-esc); color: #fff; }
+  .vazio { color: var(--cinza); font-size: 14px; padding: 12px 0; }
+  .texto { font-size: 13.5px; color: #3C4A42; line-height: 1.55; margin: 0 0 10px; }
+  .rodape { text-align: center; font-size: 11.5px; color: #9AA59E; margin-top: 8px; }
+  .posicao { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; color: #fff; }
+  .barra-trilha { height: 6px; background: #EFF2EF; border-radius: 999px; margin: 5px 0 3px; overflow: hidden; }
+  .barra-preenchida { height: 100%; border-radius: 999px; }
+  .preview-lista { max-height: 360px; overflow-y: auto; border: 1px solid #EFF2EF; border-radius: 10px; }
+  .preview-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; }
+  .grafico-svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: inherit; }
+  .ocultar { display: none !important; }
+  input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--verde); }
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+
+<script>
+"use strict";
+// =================== Estado & constantes ===================
+var STORAGE_KEY = "financas-caio-v1";
+var CATEGORIAS_PADRAO = ["Alimentação","Mercado","Transporte","Faculdade","Saúde","Lazer","Assinaturas","Casa","Importado","Outros"];
+var CORES = ["#0E6E4E","#D97B29","#3D6EB5","#B23A48","#7A5CB8","#C9A227","#2E8C8C","#8C5E3C","#5B7A2E","#6B7280"];
+var MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+
+var estado = {
+  gastos: [], categorias: CATEGORIAS_PADRAO.slice(),
+  modoPeriodo: "mes", diaFechamento: 19,
+  aba: "lancar", mesFiltro: "", graficoModo: "gastos",
+  form: { descricao:"", valor:"", data:"", categoria:"Alimentação", tipo:"saida", reembolsavel:false, reembolsador:"Mãe", reembolsadorNome:"" },
+  mostrarNovaCat: false, novaCat:"", preview: null, msgImport: "", salvoEm: null,
+};
+
+var _id = 0;
+function novoId(){ return Date.now() + "-" + (++_id) + "-" + Math.random().toString(36).slice(2,7); }
+
+// =================== Utilidades ===================
+function fmtBRL(v){ return (v<0?"-":"") + "R$ " + Math.abs(v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function hoje(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function mesDe(iso){ return (iso||"").slice(0,7); }
+function nomeMes(ym){ if(!ym) return ""; var p=ym.split("-"); return MESES[parseInt(p[1],10)-1]+"/"+p[0].slice(2); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function cicloDe(iso, dia){
+  var p=(iso||"").split("-").map(Number); var a=p[0],m=p[1],d=p[2];
+  if(!a||!m||!d) return "";
+  if(d<dia){ m-=1; if(m===0){ m=12; a-=1; } }
+  return a+"-"+String(m).padStart(2,"0");
+}
+function labelCiclo(chave,dia){
+  if(!chave) return ""; var p=chave.split("-").map(Number); var a=p[0],m=p[1];
+  var m2=m+1, a2=a; if(m2===13){ m2=1; a2+=1; }
+  return String(dia).padStart(2,"0")+"/"+MESES[m-1]+" – "+String(dia-1).padStart(2,"0")+"/"+MESES[m2-1]+"/"+String(a2).slice(2);
+}
+function labelCicloCurto(chave){
+  if(!chave) return ""; var p=chave.split("-").map(Number); var m2=p[1]+1; if(m2===13) m2=1;
+  return "fat "+MESES[m2-1];
+}
+function tipoDe(g){ return g.tipo || "saida"; }
+function periodoChave(iso){ return estado.modoPeriodo==="mes" ? mesDe(iso) : cicloDe(iso, estado.diaFechamento); }
+function labelPeriodo(ch){ return estado.modoPeriodo==="mes" ? nomeMes(ch) : labelCiclo(ch, estado.diaFechamento); }
+function labelPeriodoCurto(ch){ return estado.modoPeriodo==="mes" ? nomeMes(ch) : labelCicloCurto(ch); }
+function corCat(cat){ var i=estado.categorias.indexOf(cat); return CORES[(i<0?0:i)%CORES.length]; }
+
+var PADROES_PAGAMENTO = /pagamento\s+(recebido|de\s+fatura)|estorno|ajuste\s+de\s+cr[eé]dito|cr[eé]dito\s+de/i;
+function chaveDedupe(t){
+  return t.extId ? "id:"+t.extId
+    : t.data+"|"+Number(t.valor).toFixed(2)+"|"+(t.hora||"")+"|"+String(t.descricao||"").trim().toLowerCase();
+}
+
+// =================== Parsers de CSV ===================
+function parseValorCSV(raw){
+  if(raw==null) return NaN;
+  var s=String(raw).trim(); if(!s) return NaN;
+  var negativo = s.indexOf("-")>=0 || /^\(.*\)$/.test(s);
+  s=s.replace(/[R$\s()\-]/gi,"").replace(/[^\d.,]/g,""); if(!s) return NaN;
+  var temPonto=s.indexOf(".")>=0, temVirgula=s.indexOf(",")>=0;
+  if(temPonto&&temVirgula){
+    if(s.lastIndexOf(",")>s.lastIndexOf(".")) s=s.replace(/\./g,"").replace(",",".");
+    else s=s.replace(/,/g,"");
+  } else if(temVirgula){
+    var pv=s.split(","); if(pv.length===2 && pv[1].length<=2) s=s.replace(",","."); else s=s.replace(/,/g,"");
+  } else if(temPonto){
+    var pp=s.split("."); if(!(pp.length===2 && pp[1].length<=2)) s=s.replace(/\./g,"");
+  }
+  var v=parseFloat(s); return isNaN(v)?NaN:(negativo?-v:v);
+}
+function parseDataCSV(raw){
+  var s=String(raw||"").trim(), m;
+  if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[1]+"-"+m[2]+"-"+m[3];
+  if((m=s.match(/^(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})/))) return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+  if((m=s.match(/^(\d{1,2})[/\-](\d{1,2})[/\-](\d{2})$/))) return "20"+m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+  return null;
+}
+// Parser de CSV robusto (lida com aspas, vírgulas/; dentro de campos) — sem dependências externas
+function parseCSV(texto){
+  texto = texto.replace(/^\uFEFF/,""); // remove BOM
+  // detecta delimitador pela 1a linha
+  var primeira = texto.slice(0, texto.indexOf("\n")>=0?texto.indexOf("\n"):texto.length);
+  var delim = ",";
+  var cont = { ";": (primeira.split(";").length), ",": (primeira.split(",").length), "\t": (primeira.split("\t").length) };
+  if(cont[";"]>cont[","] && cont[";"]>=cont["\t"]) delim=";";
+  else if(cont["\t"]>cont[","]) delim="\t";
+  var linhas=[], campo="", linha=[], dentroAspas=false;
+  for(var i=0;i<texto.length;i++){
+    var c=texto[i];
+    if(dentroAspas){
+      if(c==='"'){ if(texto[i+1]==='"'){ campo+='"'; i++; } else dentroAspas=false; }
+      else campo+=c;
+    } else {
+      if(c==='"') dentroAspas=true;
+      else if(c===delim){ linha.push(campo); campo=""; }
+      else if(c==="\n"){ linha.push(campo); linhas.push(linha); linha=[]; campo=""; }
+      else if(c==="\r"){ /* ignora */ }
+      else campo+=c;
+    }
+  }
+  if(campo!==""||linha.length){ linha.push(campo); linhas.push(linha); }
+  if(!linhas.length) return [];
+  var cabec = linhas[0].map(function(h){ return h.trim(); });
+  var objs=[];
+  for(var j=1;j<linhas.length;j++){
+    if(linhas[j].length===1 && linhas[j][0]==="") continue;
+    var o={};
+    for(var k=0;k<cabec.length;k++) o[cabec[k]] = linhas[j][k]!==undefined ? linhas[j][k] : "";
+    objs.push(o);
+  }
+  return objs;
+}
+
+// =================== Persistência (localStorage) ===================
+function carregar(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      var d = JSON.parse(raw);
+      estado.gastos = d.gastos || [];
+      if(d.categorias && d.categorias.length) estado.categorias = d.categorias;
+      if(d.diaFechamento>=2 && d.diaFechamento<=28) estado.diaFechamento = d.diaFechamento;
+      if(d.modoPeriodo==="fatura"||d.modoPeriodo==="mes") estado.modoPeriodo = d.modoPeriodo;
+    }
+  }catch(e){ console.error("Falha ao carregar", e); }
+}
+function salvar(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      gastos: estado.gastos, categorias: estado.categorias,
+      diaFechamento: estado.diaFechamento, modoPeriodo: estado.modoPeriodo
+    }));
+    estado.salvoEm = new Date();
+  }catch(e){ console.error("Falha ao salvar", e); }
+}
+
+// =================== Ações ===================
+function lancar(){
+  var f=estado.form;
+  var valor = parseFloat(String(f.valor).replace(",","."));
+  if(!f.descricao.trim() || !valor || valor<=0) return;
+  var g = {
+    id: novoId(), descricao: f.descricao.trim(), valor: valor,
+    data: f.data || hoje(), hora: null, tipo: f.tipo,
+    categoria: f.tipo==="entrada" ? "Entrada" : f.categoria,
+    reembolsavel: f.tipo==="saida" && f.reembolsavel,
+    reembolsador: (f.tipo==="saida" && f.reembolsavel)
+      ? (f.reembolsador==="Outro" && f.reembolsadorNome.trim() ? f.reembolsadorNome.trim() : f.reembolsador)
+      : null,
+    reembolsado: false
+  };
+  estado.gastos.unshift(g); salvar();
+  estado.mesFiltro = periodoChave(g.data);
+  f.descricao=""; f.valor=""; f.reembolsavel=false; f.reembolsadorNome="";
+  render();
+}
+function excluir(id){ estado.gastos = estado.gastos.filter(function(g){return g.id!==id;}); salvar(); render(); }
+function mudarCategoria(id,cat){ estado.gastos.forEach(function(g){ if(g.id===id) g.categoria=cat; }); salvar(); render(); }
+function alternarRecebido(id){ estado.gastos.forEach(function(g){ if(g.id===id) g.reembolsado=!g.reembolsado; }); salvar(); render(); }
+function definirReembolso(id, quem){
+  estado.gastos.forEach(function(g){
+    if(g.id===id){
+      g.reembolsavel = !!quem;
+      var antigo = g.reembolsador;
+      g.reembolsador = quem || null;
+      if(!(quem && quem===antigo)) g.reembolsado = false;
+    }
+  });
+  salvar(); render();
+}
+function adicionarCategoria(){
+  var c = estado.novaCat.trim();
+  if(!c || estado.categorias.indexOf(c)>=0){ estado.mostrarNovaCat=false; estado.novaCat=""; render(); return; }
+  estado.categorias = estado.categorias.filter(function(x){return x!=="Outros";}).concat([c,"Outros"]);
+  estado.form.categoria = c; estado.novaCat=""; estado.mostrarNovaCat=false; salvar(); render();
+}
+
+// =================== Importação ===================
+function importarArquivo(file){
+  estado.msgImport="Lendo arquivo…"; estado.preview=null; render();
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var linhas=parseCSV(ev.target.result);
+      if(!linhas.length){ estado.msgImport="Arquivo vazio ou ilegível."; render(); return; }
+      var orig=Object.keys(linhas[0]);
+      var cols=orig.map(function(c){return c.toLowerCase().trim();});
+      function acha(subs){ for(var i=0;i<cols.length;i++){ for(var j=0;j<subs.length;j++){ if(cols[i].indexOf(subs[j])>=0) return orig[i]; } } return null; }
+      var cData=acha(["date","data"]), cValor=acha(["amount","valor","value","montante"]);
+      var cDesc=acha(["title","descri","description","estabelecimento","histórico","historico","lançamento","lancamento","memo"]);
+      var cHora=acha(["hora","time","horário","horario"]);
+      var cExtId=acha(["identificador","identifier","transaction_id","id da transa","uuid"]);
+      if(!cData||!cValor){ estado.msgImport="Não encontrei colunas de data e valor. Colunas do arquivo: "+orig.join(", ")+". Exporte o CSV pelo app do banco e tente de novo."; render(); return; }
+      var jaLancados={};
+      estado.gastos.forEach(function(g){ var k=chaveDedupe(g); jaLancados[k]=(jaLancados[k]||0)+1; });
+      var itens=[], ignoradas=0;
+      linhas.forEach(function(l){
+        var v=parseValorCSV(l[cValor]), d=parseDataCSV(l[cData]);
+        if(isNaN(v)||v===0||!d){ ignoradas++; return; }
+        var desc = (cDesc && String(l[cDesc]).trim()) ? String(l[cDesc]).trim() : "Transação importada";
+        var hora = (cHora && String(l[cHora]).trim()) ? String(l[cHora]).trim() : null;
+        var extId = (cExtId && String(l[cExtId]).trim()) ? String(l[cExtId]).trim() : null;
+        var ehEntrada = v<0 || PADROES_PAGAMENTO.test(desc);
+        var item={ id:novoId(), descricao:desc, valor:Math.abs(v), data:d, hora:hora, extId:extId,
+          tipo: ehEntrada?"entrada":"saida", selecionado:true, duplicada:false, motivo:null, reembolsador:null };
+        var k=chaveDedupe(item);
+        if(jaLancados[k]>0){ jaLancados[k]-=1; item.duplicada=true; item.selecionado=false; item.motivo="já lançada (data, valor e descrição idênticos)"; }
+        itens.push(item);
+      });
+      if(!itens.length){ estado.msgImport="Nenhuma transação válida encontrada"+(ignoradas?" ("+ignoradas+" linhas ignoradas)":"")+"."; render(); return; }
+      estado.msgImport=""; estado.preview={ itens:itens, nomeArquivo:file.name, ignoradas:ignoradas }; render();
+    }catch(e){ console.error(e); estado.msgImport="Erro ao ler o arquivo."; render(); }
+  };
+  reader.onerror=function(){ estado.msgImport="Erro ao ler o arquivo."; render(); };
+  reader.readAsText(file, "utf-8");
+}
+function confirmarImportacao(){
+  if(!estado.preview) return;
+  var sel = estado.preview.itens.filter(function(i){return i.selecionado;});
+  if(!sel.length){ estado.msgImport="Nenhuma transação selecionada."; render(); return; }
+  var novos = sel.map(function(i){
+    return { id:i.id, descricao:i.descricao, valor:i.valor, data:i.data, hora:i.hora||null, extId:i.extId||null,
+      tipo:i.tipo, categoria: i.tipo==="entrada"?"Entrada":"Importado",
+      reembolsavel: i.tipo==="saida" && !!i.reembolsador,
+      reembolsador: i.tipo==="saida" ? (i.reembolsador||null) : null, reembolsado:false };
+  });
+  estado.gastos = novos.concat(estado.gastos); salvar();
+  estado.mesFiltro = periodoChave(novos[0].data); estado.preview=null; estado.msgImport=""; estado.aba="lancar"; render();
+}
+
+// =================== Cálculos derivados ===================
+function gastosDoMes(){ return estado.gastos.filter(function(g){ return periodoChave(g.data)===estado.mesFiltro; }); }
+function periodosDisponiveis(){
+  var s={}; estado.gastos.forEach(function(g){ var k=periodoChave(g.data); if(k) s[k]=1; });
+  s[periodoChave(hoje())]=1;
+  return Object.keys(s).sort().reverse();
+}
+function calcTotais(){
+  var gm=gastosDoMes();
+  var saidas=gm.filter(function(g){return tipoDe(g)==="saida";});
+  var entradasArr=gm.filter(function(g){return tipoDe(g)==="entrada";});
+  var total=saidas.reduce(function(s,g){return s+g.valor;},0);
+  var entradas=entradasArr.reduce(function(s,g){return s+g.valor;},0);
+  var aReceber=saidas.filter(function(g){return g.reembolsavel&&!g.reembolsado;}).reduce(function(s,g){return s+g.valor;},0);
+  var reemb=saidas.filter(function(g){return g.reembolsavel&&g.reembolsado;}).reduce(function(s,g){return s+g.valor;},0);
+  return { total:total, entradas:entradas, aReceber:aReceber, reembolsado:reemb, liquido: total-aReceber-reemb, saldo: entradas-total };
+}
+function dadosPizza(){
+  var m={}; gastosDoMes().forEach(function(g){ if(tipoDe(g)!=="saida")return; m[g.categoria]=(m[g.categoria]||0)+g.valor; });
+  return Object.keys(m).map(function(k){return {name:k,value:m[k]};}).sort(function(a,b){return b.value-a.value;});
+}
+function dadosBarras(){
+  var m={};
+  estado.gastos.forEach(function(g){
+    var ym=periodoChave(g.data); if(!ym)return;
+    if(!m[ym]) m[ym]={ym:ym,gasto:0,reembolso:0,entrada:0};
+    if(tipoDe(g)==="entrada") m[ym].entrada+=g.valor;
+    else { m[ym].gasto+=g.valor; if(g.reembolsavel) m[ym].reembolso+=g.valor; }
+  });
+  return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return a.ym.localeCompare(b.ym);}).slice(-6)
+    .map(function(d){ d.liquido=d.gasto-d.reembolso; d.saldo=d.entrada-d.gasto; d.mes=labelPeriodoCurto(d.ym); return d; });
+}
+function rankingPeriodos(){
+  var m={};
+  estado.gastos.forEach(function(g){
+    if(tipoDe(g)!=="saida")return; var k=periodoChave(g.data); if(!k)return;
+    if(!m[k]) m[k]={chave:k,total:0,reemb:0}; m[k].total+=g.valor; if(g.reembolsavel) m[k].reemb+=g.valor;
+  });
+  return Object.keys(m).map(function(k){var d=m[k]; d.liquido=d.total-d.reemb; return d;}).sort(function(a,b){return b.liquido-a.liquido;});
+}
+function rankingCategorias(){
+  var m={};
+  gastosDoMes().forEach(function(g){
+    if(tipoDe(g)!=="saida")return;
+    if(!m[g.categoria]) m[g.categoria]={categoria:g.categoria,total:0,reemb:0};
+    m[g.categoria].total+=g.valor; if(g.reembolsavel) m[g.categoria].reemb+=g.valor;
+  });
+  return Object.keys(m).map(function(k){var d=m[k]; d.liquido=d.total-d.reemb; return d;})
+    .filter(function(d){return d.liquido>0;}).sort(function(a,b){return b.liquido-a.liquido;});
+}
+function pendentesPorPessoa(){
+  var m={};
+  estado.gastos.forEach(function(g){
+    if(!g.reembolsavel)return; var p=g.reembolsador||"Outro";
+    if(!m[p]) m[p]={pendente:0,recebido:0,itens:[]};
+    if(g.reembolsado) m[p].recebido+=g.valor; else m[p].pendente+=g.valor;
+    m[p].itens.push(g);
+  });
+  return m;
+}
+
+// =================== Gráficos SVG ===================
+function svgDonut(dados, total){
+  if(!dados.length||total<=0) return "";
+  var cx=110, cy=110, r=85, rin=52, ang=-Math.PI/2, paths="";
+  dados.forEach(function(d){
+    var frac=d.value/total, a2=ang+frac*Math.PI*2;
+    var x1=cx+r*Math.cos(ang), y1=cy+r*Math.sin(ang), x2=cx+r*Math.cos(a2), y2=cy+r*Math.sin(a2);
+    var xi1=cx+rin*Math.cos(a2), yi1=cy+rin*Math.sin(a2), xi2=cx+rin*Math.cos(ang), yi2=cy+rin*Math.sin(ang);
+    var grande = frac>0.5?1:0;
+    paths += '<path d="M '+x1+' '+y1+' A '+r+' '+r+' 0 '+grande+' 1 '+x2+' '+y2+
+             ' L '+xi1+' '+yi1+' A '+rin+' '+rin+' 0 '+grande+' 0 '+xi2+' '+yi2+' Z" fill="'+corCat(d.name)+'"/>';
+    ang=a2;
+  });
+  return '<svg viewBox="0 0 220 220" class="grafico-svg" style="max-height:240px">'+paths+'</svg>';
+}
+function svgBarras(dados, modo){
+  if(!dados.length) return '<div class="vazio">Sem dados para o gráfico.</div>';
+  var W=Math.max(280, dados.length*70), H=240, padB=34, padT=12, padL=8, padR=8;
+  var max=0, min=0;
+  dados.forEach(function(d){
+    if(modo==="gastos"){ max=Math.max(max, d.gasto); }
+    else { max=Math.max(max, d.entrada, d.gasto); min=Math.min(min, d.saldo); }
+  });
+  if(modo!=="gastos") max=Math.max(max, 1);
+  var faixa = (modo==="gastos") ? (max||1) : (max-Math.min(min,0)||1);
+  var alturaPlot=H-padB-padT;
+  var zeroY = (modo==="gastos") ? (H-padB) : (padT + (max/(faixa))*alturaPlot);
+  function y(v){ return (modo==="gastos") ? (H-padB - (v/(max||1))*alturaPlot) : (zeroY - (v/(faixa))*alturaPlot); }
+  var n=dados.length, slot=(W-padL-padR)/n, bw=Math.min(38, slot*0.5), svg="";
+  // grid zero
+  svg += '<line x1="'+padL+'" y1="'+zeroY+'" x2="'+(W-padR)+'" y2="'+zeroY+'" stroke="#D7DDD8"/>';
+  var pontosLinha=[];
+  dados.forEach(function(d,i){
+    var cx=padL+slot*i+slot/2;
+    if(modo==="gastos"){
+      var hLiq=(d.liquido/(max||1))*alturaPlot, hRe=(d.reembolso/(max||1))*alturaPlot;
+      var base=H-padB;
+      svg+='<rect x="'+(cx-bw/2)+'" y="'+(base-hLiq)+'" width="'+bw+'" height="'+Math.max(0,hLiq)+'" fill="#0E6E4E"/>';
+      if(hRe>0) svg+='<rect x="'+(cx-bw/2)+'" y="'+(base-hLiq-hRe)+'" width="'+bw+'" height="'+hRe+'" rx="3" fill="#D9A93D"/>';
+    } else {
+      var bw2=bw*0.46;
+      svg+='<rect x="'+(cx-bw2-1)+'" y="'+y(d.entrada)+'" width="'+bw2+'" height="'+Math.max(0,zeroY-y(d.entrada))+'" rx="3" fill="#0E6E4E"/>';
+      svg+='<rect x="'+(cx+1)+'" y="'+y(d.gasto)+'" width="'+bw2+'" height="'+Math.max(0,zeroY-y(d.gasto))+'" rx="3" fill="#B23A48"/>';
+      pontosLinha.push([cx, y(d.saldo)]);
+    }
+    svg+='<text x="'+cx+'" y="'+(H-padB+16)+'" text-anchor="middle" font-size="11" fill="#6E7B73">'+esc(d.mes)+'</text>';
+  });
+  if(modo==="saldo" && pontosLinha.length){
+    var pl=pontosLinha.map(function(p){return p[0]+","+p[1];}).join(" ");
+    svg+='<polyline points="'+pl+'" fill="none" stroke="#1A2B23" stroke-width="2.5"/>';
+    pontosLinha.forEach(function(p){ svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#1A2B23"/>'; });
+  }
+  return '<svg viewBox="0 0 '+W+' '+H+'" class="grafico-svg" style="max-height:260px">'+svg+'</svg>';
+}
+
+// =================== Render ===================
+function render(){
+  var app=document.getElementById("app");
+  var t=calcTotais();
+  var periodos=periodosDisponiveis();
+  if(!estado.mesFiltro || periodos.indexOf(estado.mesFiltro)<0) estado.mesFiltro = periodos[0];
+  var h="";
+
+  // Cabeçalho
+  h+='<div class="header"><div>'
+    +'<div class="titulo">Minhas Finanças</div>'
+    +'<div class="subtitulo">'+(estado.salvoEm?("Salvo · "+estado.salvoEm.toLocaleTimeString("pt-BR")):"Salvo automaticamente neste navegador")+'</div>'
+    +'</div><div class="header-controles">'
+    +'<div class="toggle-grupo">'
+    +'<button class="toggle-btn '+(estado.modoPeriodo==="mes"?"neutro":"")+'" data-acao="modo" data-v="mes">Mês</button>'
+    +'<button class="toggle-btn '+(estado.modoPeriodo==="fatura"?"neutro":"")+'" data-acao="modo" data-v="fatura">Fatura</button>'
+    +'</div>'
+    +'<select class="select-mes" data-acao="filtro">'+periodos.map(function(p){return '<option value="'+p+'"'+(p===estado.mesFiltro?" selected":"")+'>'+esc(labelPeriodo(p))+'</option>';}).join("")+'</select>'
+    +'</div></div>';
+
+  // Resumo
+  h+='<div class="grid-resumo">'
+    +resumoCard("Entradas", fmtBRL(t.entradas), "#0E6E4E", "")
+    +resumoCard("Saídas", fmtBRL(t.total), "#B23A48", "")
+    +resumoCard("A receber", fmtBRL(t.aReceber), "#B07A1E", "reembolsos pendentes")
+    +resumoCard(estado.modoPeriodo==="mes"?"Saldo do mês":"Saldo da fatura", (t.saldo<0?"-":"")+fmtBRL(Math.abs(t.saldo)), t.saldo<0?"#B23A48":"#0E6E4E", "entradas − saídas")
+    +'</div>';
+
+  // Abas
+  var abas=[["lancar","Lançamentos"],["resumo","Resumo"],["reembolsos","Reembolsos"],["importar","Importar do banco"]];
+  h+='<div class="abas">'+abas.map(function(a){
+    return '<button class="aba '+(estado.aba===a[0]?"ativa":"")+'" data-acao="aba" data-v="'+a[0]+'">'+a[1]+(a[0]==="reembolsos"&&t.aReceber>0?' <span class="badge">!</span>':"")+'</button>';
+  }).join("")+'</div>';
+
+  if(estado.aba==="lancar") h+=viewLancar(t);
+  else if(estado.aba==="resumo") h+=viewResumo(t);
+  else if(estado.aba==="reembolsos") h+=viewReembolsos();
+  else if(estado.aba==="importar") h+=viewImportar();
+
+  h+='<div class="rodape">Dados salvos automaticamente neste navegador (localStorage) · só neste dispositivo</div>';
+  app.innerHTML=h;
+  restaurarFoco();
+}
+function resumoCard(rot,val,cor,det){
+  return '<div class="resumo-card"><div class="resumo-rotulo">'+rot+'</div>'
+    +'<div class="resumo-valor" style="color:'+cor+'">'+val+'</div>'
+    +(det?'<div class="resumo-detalhe">'+det+'</div>':"")+'</div>';
+}
+
+function viewLancar(t){
+  var f=estado.form, h="";
+  // Formulário
+  h+='<div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">'
+    +'<div class="card-titulo" style="margin-bottom:0">Novo lançamento</div><div style="flex:1"></div>'
+    +'<div class="toggle-grupo">'
+    +'<button class="toggle-btn '+(f.tipo==="saida"?"saida":"")+'" data-acao="ftipo" data-v="saida">Saída</button>'
+    +'<button class="toggle-btn '+(f.tipo==="entrada"?"entrada":"")+'" data-acao="ftipo" data-v="entrada">Entrada</button>'
+    +'</div></div>';
+  h+='<div class="form-linha">'
+    +'<input class="input" style="flex:2;min-width:140px" data-campo="descricao" placeholder="'+(f.tipo==="entrada"?"Descrição (ex.: mesada, pagamento de fatura)":"Descrição (ex.: almoço no RU)")+'" value="'+esc(f.descricao)+'" />'
+    +'<input class="input" style="width:110px" data-campo="valor" inputmode="decimal" placeholder="R$ 0,00" value="'+esc(f.valor)+'" />'
+    +'<input class="input" style="width:150px" type="date" data-campo="data" value="'+esc(f.data||hoje())+'" />'
+    +'</div>';
+  if(f.tipo==="saida"){
+    h+='<div class="form-linha">'
+      +'<select class="input" style="flex:1;min-width:140px" data-campo="categoria">'+estado.categorias.map(function(c){return '<option'+(c===f.categoria?" selected":"")+'>'+esc(c)+'</option>';}).join("")+'</select>';
+    if(estado.mostrarNovaCat){
+      h+='<input class="input" style="width:150px" data-campo="novaCat" placeholder="Nome da categoria" value="'+esc(estado.novaCat)+'" />'
+        +'<button class="btn-ghost" data-acao="addcat">ok</button>';
+    } else {
+      h+='<button class="btn-ghost" data-acao="mostrarcat">+ nova categoria</button>';
+    }
+    h+='</div>';
+    h+='<div class="form-linha" style="align-items:center">'
+      +'<label class="check-label"><input type="checkbox" data-acao="freemb" '+(f.reembolsavel?"checked":"")+' /> Alguém vai me reembolsar</label>';
+    if(f.reembolsavel){
+      h+='<select class="input" style="width:110px" data-campo="reembolsador">'
+        +["Mãe","Pai","Outro"].map(function(r){return '<option'+(r===f.reembolsador?" selected":"")+'>'+r+'</option>';}).join("")+'</select>';
+      if(f.reembolsador==="Outro") h+='<input class="input" style="width:140px" data-campo="reembolsadorNome" placeholder="Quem?" value="'+esc(f.reembolsadorNome)+'" />';
+    }
+    h+='<div style="flex:1"></div><button class="btn-primario" style="background:#B23A48" data-acao="lancar">Lançar saída</button></div>';
+  } else {
+    h+='<div class="form-linha" style="align-items:center"><div style="flex:1"></div>'
+      +'<button class="btn-primario" data-acao="lancar">Lançar entrada</button></div>';
+  }
+  h+='</div>';
+
+  var gm=gastosDoMes();
+  // Gráficos
+  if(gm.length){
+    var pizza=dadosPizza(), barras=dadosBarras();
+    h+='<div class="grid-graficos">';
+    if(pizza.length){
+      h+='<div class="card"><div class="card-titulo">Para onde foi o dinheiro · '+esc(labelPeriodo(estado.mesFiltro))+'</div>'
+        +svgDonut(pizza, t.total)+'<div class="legenda">'
+        +pizza.map(function(d){ return '<div class="legenda-item"><span class="bolinha" style="background:'+corCat(d.name)+'"></span>'
+          +'<span style="flex:1">'+esc(d.name)+'</span><span class="mono">'+fmtBRL(d.value)+'</span>'
+          +'<span class="mono" style="color:#8A958E;width:44px;text-align:right">'+(t.total?Math.round(d.value/t.total*100):0)+'%</span></div>'; }).join("")
+        +'</div></div>';
+    }
+    if(barras.length){
+      h+='<div class="card"><div style="display:flex;align-items:center;margin-bottom:12px">'
+        +'<div class="card-titulo" style="margin-bottom:0">Evolução</div><div style="flex:1"></div>'
+        +'<div class="toggle-grupo">'
+        +'<button class="toggle-btn '+(estado.graficoModo==="gastos"?"neutro":"")+'" data-acao="gmodo" data-v="gastos">Gastos</button>'
+        +'<button class="toggle-btn '+(estado.graficoModo==="saldo"?"neutro":"")+'" data-acao="gmodo" data-v="saldo">Saldo</button>'
+        +'</div></div>'
+        +'<div style="overflow-x:auto">'+svgBarras(barras, estado.graficoModo)+'</div>'
+        +'<div class="legenda" style="flex-direction:row;gap:14px;margin-top:8px;font-size:12px">'
+        +(estado.graficoModo==="gastos"
+          ? '<span><span class="bolinha" style="display:inline-block;background:#0E6E4E"></span> Do meu bolso</span><span><span class="bolinha" style="display:inline-block;background:#D9A93D"></span> Reembolsável</span>'
+          : '<span><span class="bolinha" style="display:inline-block;background:#0E6E4E"></span> Entradas</span><span><span class="bolinha" style="display:inline-block;background:#B23A48"></span> Saídas</span><span><span class="bolinha" style="display:inline-block;background:#1A2B23"></span> Saldo</span>')
+        +'</div></div>';
+    }
+    h+='</div>';
+  }
+
+  // Lista
+  h+='<div class="card"><div class="card-titulo">Lançamentos · '+esc(labelPeriodo(estado.mesFiltro))+' ('+gm.length+')</div>';
+  if(!gm.length){ h+='<div class="vazio">Nenhum lançamento neste período ainda. Lance o primeiro acima.</div>'; }
+  else {
+    gm.slice().sort(function(a,b){return b.data.localeCompare(a.data);}).forEach(function(g){
+      h+='<div class="linha"><span class="bolinha" style="background:'+(tipoDe(g)==="entrada"?"#0E6E4E":corCat(g.categoria))+'"></span>'
+        +'<div style="flex:1;min-width:0"><div class="linha-desc">'+esc(g.descricao);
+      if(tipoDe(g)==="entrada") h+=' <span class="tag" style="background:#E3EFE8;color:#0E6E4E">entrada</span>';
+      if(g.reembolsavel) h+=' <span class="tag" style="background:'+(g.reembolsado?"#E3EFE8":"#FBF0DA")+';color:'+(g.reembolsado?"#0E6E4E":"#9A6A12")+'">'+(g.reembolsado?"✓ ":"↩ ")+esc(g.reembolsador)+'</span>';
+      h+='</div><div class="linha-meta">'+dataBR(g.data)+(g.hora?" "+esc(g.hora):"")+'</div>';
+      if(tipoDe(g)==="saida"){
+        h+='<div class="linha-controles">'
+          +'<select class="select-chip" data-acao="cat" data-id="'+g.id+'">'+estado.categorias.map(function(c){return '<option'+(c===g.categoria?" selected":"")+'>'+esc(c)+'</option>';}).join("")+'</select>'
+          +seletorReembolso(g.reembolsavel?g.reembolsador:null, g.id, "lista")
+          +'</div>';
+      }
+      h+='</div><span class="valor mono" style="color:'+(tipoDe(g)==="entrada"?"#0E6E4E":"#1A2B23")+'">'+(tipoDe(g)==="entrada"?"+":"")+fmtBRL(g.valor)+'</span>'
+        +'<button class="btn-excluir" data-acao="excluir" data-id="'+g.id+'" title="Excluir">×</button></div>';
+    });
+  }
+  h+='</div>';
+  return h;
+}
+
+function seletorReembolso(atual, id, ctx){
+  var padrao=["Mãe","Pai"];
+  var ehCustom = atual && padrao.indexOf(atual)<0;
+  var op='<option value=""'+(!atual?" selected":"")+'>reembolso?</option>'
+    +'<option value="Mãe"'+(atual==="Mãe"?" selected":"")+'>↩ Mãe</option>'
+    +'<option value="Pai"'+(atual==="Pai"?" selected":"")+'>↩ Pai</option>'
+    +(ehCustom?'<option value="'+esc(atual)+'" selected>↩ '+esc(atual)+'</option>':"")
+    +'<option value="__outro__">↩ outra pessoa…</option>';
+  var cor = atual?"#9A6A12":"#8A958E", bg=atual?"#FBF0DA":"#F2F4F1";
+  return '<select class="select-chip" data-acao="reemb" data-ctx="'+ctx+'" data-id="'+id+'" style="color:'+cor+';background:'+bg+'">'+op+'</select>';
+}
+
+function viewResumo(t){
+  var h="", rp=rankingPeriodos(), rc=rankingCategorias();
+  h+='<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div>'
+    +'<div class="resumo-rotulo">Gasto líquido · '+esc(labelPeriodo(estado.mesFiltro))+'</div>'
+    +'<div class="resumo-valor" style="font-size:30px;color:#0E6E4E">'+fmtBRL(t.liquido)+'</div>'
+    +'<div class="resumo-detalhe">'+fmtBRL(t.total)+' em saídas − '+fmtBRL(t.aReceber+t.reembolsado)+' reembolsáveis</div>'
+    +'</div><div style="flex:1"></div>';
+  if(estado.modoPeriodo==="fatura"){
+    h+='<label class="check-label" style="gap:8px">fatura vira no dia '
+      +'<input class="input" type="number" min="2" max="28" style="width:64px;text-align:center;font-weight:700" data-acao="diafech" value="'+estado.diaFechamento+'" /></label>';
+  }
+  h+='</div></div>';
+
+  h+='<div class="card"><div class="card-titulo">Ranking · '+(estado.modoPeriodo==="mes"?"mês a mês":"fatura a fatura (vira dia "+estado.diaFechamento+")")+'</div>'
+    +'<p class="texto" style="margin-bottom:14px">Ordenado pelo gasto líquido — o que de fato saiu do seu bolso, já descontando o que é reembolsável. Toque num período para filtrá-lo.</p>';
+  if(!rp.length){ h+='<div class="vazio">Sem saídas lançadas ainda.</div>'; }
+  else {
+    var maxP=rp[0].liquido||1;
+    rp.forEach(function(p,idx){
+      var atual=p.chave===estado.mesFiltro;
+      var cor = idx===0?"#B23A48":idx===1?"#D97B29":idx===2?"#C9A227":"#D7DDD8";
+      var corTxt = idx<3?"#fff":"#5C6B63";
+      h+='<div class="linha" data-acao="filtro-rank" data-v="'+p.chave+'" style="cursor:pointer;border-radius:8px;padding:10px 8px;'+(atual?"background:#F2F7F4":"")+'">'
+        +'<span class="posicao" style="background:'+cor+';color:'+corTxt+'">'+(idx+1)+'º</span>'
+        +'<div style="flex:1;min-width:0"><div class="linha-desc" style="font-weight:700">'+esc(labelPeriodo(p.chave))+(atual?' <span class="tag" style="background:#E3EFE8;color:#0E6E4E">selecionado</span>':"")+'</div>'
+        +'<div class="barra-trilha"><div class="barra-preenchida" style="background:#0E6E4E;width:'+Math.max(3,p.liquido/maxP*100)+'%"></div></div>'
+        +'<div class="linha-meta">total '+fmtBRL(p.total)+(p.reemb>0?' · reembolsável <span style="color:#9A6A12">−'+fmtBRL(p.reemb)+'</span>':"")+'</div></div>'
+        +'<span class="valor mono" style="font-weight:800;font-size:15px">'+fmtBRL(p.liquido)+'</span></div>';
+    });
+  }
+  h+='</div>';
+
+  h+='<div class="card"><div class="card-titulo">Categorias que mais pesaram · '+esc(labelPeriodo(estado.mesFiltro))+'</div>';
+  if(!rc.length){ h+='<div class="vazio">Sem gastos líquidos neste período (ou tudo é reembolsável).</div>'; }
+  else {
+    var maxC=rc[0].liquido||1;
+    rc.forEach(function(c){
+      h+='<div class="linha" style="padding:8px 0"><span class="bolinha" style="background:'+corCat(c.categoria)+'"></span>'
+        +'<div style="flex:1;min-width:0"><div class="linha-desc" style="font-weight:600">'+esc(c.categoria)+'</div>'
+        +'<div class="barra-trilha"><div class="barra-preenchida" style="background:'+corCat(c.categoria)+';width:'+Math.max(3,c.liquido/maxC*100)+'%"></div></div>'
+        +(c.reemb>0?'<div class="linha-meta">total '+fmtBRL(c.total)+' · reembolsável <span style="color:#9A6A12">−'+fmtBRL(c.reemb)+'</span></div>':"")
+        +'</div><span class="valor mono" style="font-weight:700">'+fmtBRL(c.liquido)+'</span></div>';
+    });
+  }
+  h+='</div>';
+  return h;
+}
+
+function viewReembolsos(){
+  var h="", pp=pendentesPorPessoa(), nomes=Object.keys(pp);
+  if(!nomes.length) return '<div class="card"><div class="vazio">Nenhum gasto reembolsável ainda. Marque "Alguém vai me reembolsar" ao lançar, ou use o seletor de reembolso em cada saída.</div></div>';
+  nomes.forEach(function(pessoa){
+    var info=pp[pessoa];
+    h+='<div class="card"><div style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px">'
+      +'<div class="card-titulo" style="margin-bottom:0">'+esc(pessoa)+'</div><div style="flex:1"></div>'
+      +(info.pendente>0?'<span class="mono" style="color:#9A6A12;font-weight:700">deve '+fmtBRL(info.pendente)+'</span>':"")
+      +(info.recebido>0?'<span class="mono" style="color:#0E6E4E;font-size:13px">recebido '+fmtBRL(info.recebido)+'</span>':"")
+      +'</div>';
+    info.itens.slice().sort(function(a,b){return (a.reembolsado-b.reembolsado)||b.data.localeCompare(a.data);}).forEach(function(g){
+      h+='<div class="linha" style="opacity:'+(g.reembolsado?"0.55":"1")+'">'
+        +'<div style="flex:1;min-width:0"><div class="linha-desc" style="text-decoration:'+(g.reembolsado?"line-through":"none")+'">'+esc(g.descricao)+'</div>'
+        +'<div class="linha-meta">'+dataBR(g.data)+' · '+esc(g.categoria)+'</div></div>'
+        +'<span class="valor mono">'+fmtBRL(g.valor)+'</span>'
+        +'<button class="btn-ghost" data-acao="recebi" data-id="'+g.id+'" style="white-space:nowrap;color:'+(g.reembolsado?"#8A958E":"#0E6E4E")+';border-color:'+(g.reembolsado?"#D7DDD8":"#0E6E4E")+'">'+(g.reembolsado?"desfazer":"recebi ✓")+'</button>'
+        +'</div>';
+    });
+    h+='</div>';
+  });
+  return h;
+}
+
+function viewImportar(){
+  if(!estado.preview){
+    var h='<div class="card"><div class="card-titulo">Importar extrato ou fatura (CSV)</div>'
+      +'<p class="texto">Integração direta com banco (Open Finance) exige credenciais de instituição registrada no Banco Central, então não dá para fazer aqui. O caminho prático: exporte o CSV pelo app do banco e importe.</p>'
+      +'<p class="texto"><strong>Nubank:</strong> Fatura → compartilhar → CSV. <strong>Inter / outros:</strong> Extrato → Exportar → CSV. O sistema detecta o formato dos valores e datas, separa entradas de saídas e <strong>pula o que você já lançou</strong> (mesma data, valor, hora e descrição). Pode reimportar a fatura completa sempre que quiser.</p>'
+      +'<input type="file" id="fileCSV" accept=".csv,text/csv" style="display:none" />'
+      +'<button class="btn-primario" data-acao="escolher">Escolher arquivo CSV</button>';
+    if(estado.msgImport) h+='<div class="texto" style="margin-top:12px;font-weight:500;color:#1A2B23">'+esc(estado.msgImport)+'</div>';
+    return h+'</div>';
+  }
+  var pv=estado.preview, sel=pv.itens.filter(function(i){return i.selecionado;});
+  var totSai=pv.itens.filter(function(i){return i.selecionado&&i.tipo==="saida";}).reduce(function(s,i){return s+i.valor;},0);
+  var totEnt=pv.itens.filter(function(i){return i.selecionado&&i.tipo==="entrada";}).reduce(function(s,i){return s+i.valor;},0);
+  var nDup=pv.itens.filter(function(i){return i.duplicada;}).length;
+  var nReemb=pv.itens.filter(function(i){return i.selecionado&&i.reembolsador;}).length;
+  var totReemb=pv.itens.filter(function(i){return i.selecionado&&i.reembolsador;}).reduce(function(s,i){return s+i.valor;},0);
+  var h='<div class="card"><div class="card-titulo">Conferir antes de importar · '+esc(pv.nomeArquivo)+'</div>'
+    +'<p class="texto">'+sel.length+' de '+pv.itens.length+' selecionadas · <strong style="color:#9A6A12">'+nDup+' já lançadas</strong> (desmarcadas)'
+    +(pv.ignoradas>0?' · '+pv.ignoradas+' linhas ilegíveis ignoradas':"")+'</p>'
+    +'<p class="texto">Saídas: <strong>'+fmtBRL(totSai)+'</strong> · Entradas: <strong style="color:#0E6E4E">'+fmtBRL(totEnt)+'</strong>'
+    +(nReemb>0?' · <strong style="color:#9A6A12">'+nReemb+' p/ reembolso ('+fmtBRL(totReemb)+')</strong>':"")+'</p>'
+    +'<p class="texto" style="color:#9A6A12">Use o seletor "reembolso?" em cada linha para já marcar quem te reembolsa.</p>'
+    +'<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">'
+    +'<button class="btn-ghost" data-acao="pv-novas">só as novas</button>'
+    +'<button class="btn-ghost" data-acao="pv-todos" data-v="1">marcar tudo</button>'
+    +'<button class="btn-ghost" data-acao="pv-todos" data-v="0">desmarcar tudo</button></div>'
+    +'<div class="preview-lista">';
+  pv.itens.forEach(function(i){
+    h+='<div class="preview-item" style="opacity:'+(i.selecionado?"1":"0.5")+'">'
+      +'<input type="checkbox" data-acao="pv-item" data-id="'+i.id+'" '+(i.selecionado?"checked":"")+' />'
+      +'<div style="flex:1;min-width:0"><div class="linha-desc">'+esc(i.descricao);
+    if(i.duplicada) h+=' <span class="tag" style="background:#FBF0DA;color:#9A6A12">'+esc(i.motivo)+'</span>';
+    else if(i.tipo==="entrada") h+=' <span class="tag" style="background:#E3EFE8;color:#0E6E4E">entrada / pagamento</span>';
+    h+='</div><div class="linha-meta">'+dataBR(i.data)+(i.hora?" "+esc(i.hora):"")+'</div>';
+    if(i.tipo==="saida"&&!i.duplicada) h+='<div class="linha-controles">'+seletorReembolso(i.reembolsador||null, i.id, "preview")+'</div>';
+    h+='</div><span class="valor mono" style="color:'+(i.tipo==="entrada"?"#0E6E4E":"#1A2B23")+'">'+(i.tipo==="entrada"?"+":"")+fmtBRL(i.valor)+'</span></div>';
+  });
+  h+='</div><div style="display:flex;gap:8px;margin-top:14px">'
+    +'<button class="btn-primario" data-acao="pv-confirmar">Importar '+sel.length+' transações</button>'
+    +'<button class="btn-ghost" data-acao="pv-cancelar">Cancelar</button></div>';
+  if(estado.msgImport) h+='<div class="texto" style="margin-top:10px;font-weight:500">'+esc(estado.msgImport)+'</div>';
+  return h+'</div>';
+}
+
+function dataBR(iso){ var p=(iso||"").split("-"); return p.length===3 ? p[2]+"/"+p[1]+"/"+p[0] : iso; }
+
+// =================== Foco (evita perder cursor ao redigitar) ===================
+var focoAtual=null;
+function restaurarFoco(){
+  if(!focoAtual) return;
+  var el=document.querySelector('[data-campo="'+focoAtual.campo+'"]');
+  if(el){ el.focus(); try{ el.setSelectionRange(focoAtual.pos, focoAtual.pos); }catch(e){} }
+}
+
+// =================== Eventos (delegação) ===================
+document.addEventListener("input", function(e){
+  var campo=e.target.getAttribute("data-campo");
+  if(campo){
+    focoAtual={campo:campo, pos:e.target.selectionStart||0};
+    if(campo==="novaCat") estado.novaCat=e.target.value;
+    else estado.form[campo]=e.target.value;
+    // não re-renderiza a cada tecla (mantém performance e cursor); só guarda
+  }
+});
+document.addEventListener("change", function(e){
+  var acao=e.target.getAttribute("data-acao");
+  var campo=e.target.getAttribute("data-campo");
+  if(campo && (campo==="categoria"||campo==="reembolsador"||campo==="data")){ estado.form[campo]=e.target.value; if(campo==="reembolsador"){ focoAtual=null; render(); } return; }
+  if(!acao) return;
+  var id=e.target.getAttribute("data-id"), v=e.target.getAttribute("data-v");
+  focoAtual=null;
+  if(acao==="filtro"){ estado.mesFiltro=e.target.value; render(); }
+  else if(acao==="cat"){ mudarCategoria(id, e.target.value); }
+  else if(acao==="reemb"){
+    var val=e.target.value, ctx=e.target.getAttribute("data-ctx");
+    if(val==="__outro__"){ var nome=prompt("Quem vai te reembolsar?"); val=nome&&nome.trim()?nome.trim():null; }
+    if(ctx==="preview"){ pvReemb(id, val); } else { definirReembolso(id, val||null); }
+  }
+  else if(acao==="freemb"){ estado.form.reembolsavel=e.target.checked; render(); }
+  else if(acao==="diafech"){ var d=Math.min(28,Math.max(2,parseInt(e.target.value,10)||19)); estado.diaFechamento=d; if(estado.modoPeriodo==="fatura") estado.mesFiltro=cicloDe(hoje(),d); salvar(); render(); }
+  else if(acao==="pv-item"){ pvToggle(id); }
+});
+document.addEventListener("click", function(e){
+  var btn=e.target.closest("[data-acao]");
+  if(!btn) return;
+  var acao=btn.getAttribute("data-acao"), v=btn.getAttribute("data-v"), id=btn.getAttribute("data-id");
+  if(acao==="modo"){ estado.modoPeriodo=v; estado.mesFiltro = v==="mes"?mesDe(hoje()):cicloDe(hoje(),estado.diaFechamento); salvar(); render(); }
+  else if(acao==="aba"){ estado.aba=v; focoAtual=null; render(); }
+  else if(acao==="ftipo"){ estado.form.tipo=v; focoAtual=null; render(); }
+  else if(acao==="gmodo"){ estado.graficoModo=v; render(); }
+  else if(acao==="lancar"){ focoAtual=null; lancar(); }
+  else if(acao==="mostrarcat"){ estado.mostrarNovaCat=true; render(); }
+  else if(acao==="addcat"){ adicionarCategoria(); }
+  else if(acao==="excluir"){ excluir(id); }
+  else if(acao==="recebi"){ alternarRecebido(id); }
+  else if(acao==="filtro-rank"){ estado.mesFiltro=v; render(); }
+  else if(acao==="escolher"){ var inp=document.getElementById("fileCSV"); if(inp) inp.click(); }
+  else if(acao==="pv-confirmar"){ confirmarImportacao(); }
+  else if(acao==="pv-cancelar"){ estado.preview=null; estado.msgImport=""; render(); }
+  else if(acao==="pv-novas"){ estado.preview.itens.forEach(function(i){ i.selecionado=!i.duplicada; }); render(); }
+  else if(acao==="pv-todos"){ var marcar=v==="1"; estado.preview.itens.forEach(function(i){ i.selecionado=marcar; }); render(); }
+});
+// captura escolha de arquivo
+document.addEventListener("change", function(e){
+  if(e.target.id==="fileCSV"){ var f=e.target.files&&e.target.files[0]; if(f) importarArquivo(f); e.target.value=""; }
+});
+function pvToggle(id){ estado.preview.itens.forEach(function(i){ if(i.id===id) i.selecionado=!i.selecionado; }); render(); }
+function pvReemb(id, quem){ estado.preview.itens.forEach(function(i){ if(i.id===id){ i.reembolsador=quem||null; if(quem) i.selecionado=true; } }); render(); }
+
+// Guarda o valor digitado nos inputs de texto ao sair do campo (antes de qualquer render)
+document.addEventListener("focusout", function(e){
+  var campo=e.target.getAttribute("data-campo");
+  if(campo){ if(campo==="novaCat") estado.novaCat=e.target.value; else estado.form[campo]=e.target.value; }
+});
+// Enter para lançar
+document.addEventListener("keydown", function(e){
+  if(e.key==="Enter"){
+    var campo=e.target.getAttribute("data-campo");
+    if(campo==="descricao"||campo==="valor"){ estado.form[campo]=e.target.value; focoAtual=null; lancar(); }
+    else if(campo==="novaCat"){ estado.novaCat=e.target.value; adicionarCategoria(); }
+  }
+});
+
+// =================== Início ===================
+carregar();
+estado.form.data = hoje();
+estado.mesFiltro = periodoChave(hoje());
+render();
+</script>
+</body>
+</html>
